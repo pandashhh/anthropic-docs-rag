@@ -1,0 +1,32 @@
+# Umgebungsvariablen — niemals committen
+.env
+
+# Python-Laufzeitdateien
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+
+# ChromaDB-Datenbank (lokal generiert)
+chroma_db/
+
+# Test-Artefakte
+.pytest_cache/
+.coverage
+htmlcov/
+
+# IDE-Dateien
+.vscode/
+.idea/
+*.swp
+
+# macOS-Dateien
+.DS_Store
+
+# Build-Artefakte
+dist/
+build/
+*.egg-info/
