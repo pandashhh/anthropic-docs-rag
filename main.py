@@ -46,7 +46,7 @@ class QuestionResponse(BaseModel):
 @app.get("/health")
 async def health_check() -> dict[str, str]:
     """Einfacher Health-Check — zeigt ob der Server läuft."""
-    return {"status": "ok", "model": settings.anthropic_model}
+    return {"status": "ok", "model": settings.llm_model}
 
 
 @app.post("/ingest", response_model=IngestResponse)
@@ -56,7 +56,7 @@ async def trigger_ingestion() -> IngestResponse:
     Muss einmalig ausgeführt werden bevor Fragen gestellt werden können.
     """
     try:
-        chunks = await ingest_documents()
+        chunks = ingest_documents()
         return IngestResponse(
             message="Ingestion erfolgreich abgeschlossen",
             chunks_stored=chunks,

@@ -48,17 +48,30 @@ async def answer_question(question: str) -> dict[str, str | list[str]]:
     if not nodes:
         return {"answer": "Keine relevanten Dokumente gefunden.", "sources": []}
 
+    # Score-Guardrail: Nur Chunks mit genuegend hoher Aehnlichkeit weiterverarbeiten.
+    # Niedrige Scores zeigen, dass die Frage thematisch nicht zur Dokumentation passt —
+    # Claude wuerde dann halluzinieren oder Off-Topic antworten und dabei unnoetige API-Kosten erzeugen.
+    relevante_nodes = [node for node in nodes if node.score > 0.5]
+
+    if not relevante_nodes:
+        scores = [node.score for node in nodes]
+        logger.warning(
+            f"Alle Chunks unter Score-Schwelle 0.5 fuer Frage {question!r} — "
+            f"Scores: {scores} — Claude wird nicht aufgerufen"
+        )
+        return {"answer": "Dazu finde ich nichts in der Anthropic-Dokumentation.", "sources": []}
+
     # Chunks zu einem zusammenhaengenden Kontext-Block zusammenfuegen
-    context = "\n\n---\n\n".join(node.get_content() for node in nodes)
+    context = "\n\n---\n\n".join(node.get_content() for node in relevante_nodes)
 
     # Dateinamen als Quellenangaben sammeln (Set vermeidet Duplikate)
-    sources = list({node.metadata.get("file_name", "unbekannt") for node in nodes})
-    logger.info(f"{len(nodes)} Chunks gefunden, Quellen: {sources}")
+    sources = list({node.metadata.get("file_name", "unbekannt") for node in relevante_nodes})
+    logger.info(f"{len(relevante_nodes)} relevante Chunks gefunden, Quellen: {sources}")
 
     # Kontext und Frage an Claude uebergeben — Modell und max_tokens aus config
-    client = anthropic.Anthropic(api_key=settings.anthropic_api_key)
+    client = anthropic.AsyncAnthropic(api_key=settings.anthropic_api_key)
 
-    response = client.messages.create(
+    response = await client.messages.create(
         model=settings.llm_model,
         max_tokens=settings.max_tokens,
         system=SYSTEM_PROMPT,

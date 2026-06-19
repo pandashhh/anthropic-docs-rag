@@ -16,7 +16,7 @@ chroma_db/
 # Test-Artefakte
 .pytest_cache/
 .coverage
-htmlcov/
+htmlcov/‚‚
 
 # IDE-Dateien
 .vscode/

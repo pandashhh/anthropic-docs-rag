@@ -38,6 +38,10 @@ class Settings(BaseSettings):
     # Generierungsparameter
     max_tokens: int = Field(default=1024, description="Maximale Ausgabe-Token pro Anfrage")
 
+    # Server-Konfiguration
+    api_host: str = Field(default="0.0.0.0", description="Host fuer den FastAPI-Server")
+    api_port: int = Field(default=8000, description="Port fuer den FastAPI-Server")
+
     model_config = {
         "env_file": ".env",
         "env_file_encoding": "utf-8",
