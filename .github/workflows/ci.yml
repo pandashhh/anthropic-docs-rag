@@ -1,0 +1,42 @@
+# CI-Pipeline für anthropic-docs-rag
+# Läuft bei jedem Push auf main und bei allen Pull Requests
+
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+jobs:
+  test:
+    name: Tests ausführen
+    runs-on: ubuntu-latest
+
+    steps:
+      # Schritt 1: Repository auschecken
+      - name: Repository auschecken
+        uses: actions/checkout@v4
+
+      # Schritt 2: Python 3.11 einrichten
+      - name: Python 3.11 einrichten
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          # pip-Cache aktivieren damit Dependencies bei unveränderter requirements.txt
+          # nicht neu heruntergeladen werden — beschleunigt Folge-Runs erheblich
+          cache: "pip"
+
+      # Schritt 3: Abhängigkeiten installieren
+      - name: Abhängigkeiten installieren
+        run: pip install --no-cache-dir -r requirements.txt
+
+      # Schritt 4: pytest ausführen
+      # Alle externen Calls (Anthropic API, ChromaDB) sind in den Tests gemockt —
+      # der API-Key wird nur benötigt damit pydantic-settings beim Import keinen
+      # ValidationError wirft (Pflichtfeld in Settings)
+      - name: Tests ausführen
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: pytest tests/ -v
