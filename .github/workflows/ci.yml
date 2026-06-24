@@ -24,9 +24,6 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-          # pip-Cache aktivieren damit Dependencies bei unveränderter requirements.txt
-          # nicht neu heruntergeladen werden — beschleunigt Folge-Runs erheblich
-          cache: "pip"
 
       # Schritt 3: Abhängigkeiten installieren
       - name: Abhängigkeiten installieren
