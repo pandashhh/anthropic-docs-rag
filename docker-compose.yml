@@ -1,0 +1,28 @@
+# Docker Compose für das anthropic-docs-rag Projekt
+# Startet zwei Services: die FastAPI-App und ChromaDB als Vektordatenbank
+
+services:
+
+  # --- API-Service: baut aus dem lokalen Dockerfile ---
+  api:
+    build: .                         # Dockerfile im aktuellen Verzeichnis nutzen
+    ports:
+      - "8000:8000"                  # Host-Port 8000 → Container-Port 8000
+    env_file:
+      - .env                         # Umgebungsvariablen aus .env laden (z. B. ANTHROPIC_API_KEY)
+    depends_on:
+      - chroma                       # ChromaDB muss vor der API gestartet sein
+    volumes:
+      - .:/app                       # Lokalen Code einbinden für Hot-Reload während der Entwicklung
+
+  # --- ChromaDB-Service: offizielles Chroma-Image ---
+  chroma:
+    image: chromadb/chroma:latest    # Offizielles ChromaDB-Image (kein qdrant, sondern chroma)
+    ports:
+      - "8001:8000"                  # Chroma läuft intern auf 8000, extern auf 8001 erreichbar
+    volumes:
+      - chroma_data:/chroma/chroma   # Persistenter Volume damit Vektoren bei Neustart erhalten bleiben
+
+# Benannter Volume für ChromaDB-Datenpersistenz
+volumes:
+  chroma_data:

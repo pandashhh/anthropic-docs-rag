@@ -34,6 +34,12 @@ class Settings(BaseSettings):
         default="anthropic_docs",
         description="Name der ChromaDB-Collection"
     )
+    # Wenn True: verbindet per HTTP zum laufenden Chroma-Container (Docker-Betrieb).
+    # Wenn False: nutzt PersistentClient mit lokalem Dateisystem (Entwicklung ohne Docker).
+    use_http_chroma: bool = Field(
+        default=False,
+        description="Wenn True: ChromaDB über HTTP (Docker), sonst lokal (PersistentClient)"
+    )
 
     # Generierungsparameter
     max_tokens: int = Field(default=1024, description="Maximale Ausgabe-Token pro Anfrage")

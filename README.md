@@ -67,6 +67,33 @@ python main.py
 uvicorn main:app --reload
 ```
 
+## Docker
+
+Build and start both services:
+
+```bash
+docker-compose up --build
+```
+
+| Service | Image | Port | Description |
+|---------|-------|------|-------------|
+| `api` | built from `Dockerfile` | `8000` | FastAPI app |
+| `chroma` | `chromadb/chroma:latest` | `8001` | ChromaDB vector database |
+
+Before starting, set `USE_HTTP_CHROMA=true` in your `.env` so the API connects to the Chroma container instead of the local filesystem:
+
+```env
+USE_HTTP_CHROMA=true
+```
+
+Stop and remove containers:
+
+```bash
+docker-compose down
+```
+
+ChromaDB data is stored in a named Docker volume (`chroma_data`) and persists across restarts.
+
 ## Example
 
 **Request:**

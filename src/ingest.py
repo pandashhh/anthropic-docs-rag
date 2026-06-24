@@ -29,13 +29,26 @@ def _configure_llama_settings() -> None:
     Settings.llm = None
 
 
+def _get_chroma_client() -> chromadb.ClientAPI:
+    """
+    Gibt den passenden ChromaDB-Client zurueck — je nach Deployment-Modus:
+    - HTTP-Client fuer Docker (use_http_chroma=True): verbindet zum Chroma-Container
+    - PersistentClient fuer lokale Entwicklung (use_http_chroma=False): liest vom Dateisystem
+    """
+    if settings.use_http_chroma:
+        # Docker-Modus: Chroma laeuft als eigener Service im selben Compose-Netzwerk
+        return chromadb.HttpClient(host="chroma", port=8000)
+    else:
+        # Lokaler Modus: Verzeichnis anlegen falls noch nicht vorhanden
+        Path(settings.chroma_path).mkdir(parents=True, exist_ok=True)
+        return chromadb.PersistentClient(path=settings.chroma_path)
+
+
 def _get_chroma_collection() -> chromadb.Collection:
     """
-    Oeffnet (oder erstellt) die ChromaDB-Collection.
-    Legt das chroma_path-Verzeichnis an falls es fehlt.
+    Oeffnet (oder erstellt) die ChromaDB-Collection ueber den konfigurierten Client.
     """
-    Path(settings.chroma_path).mkdir(parents=True, exist_ok=True)
-    client = chromadb.PersistentClient(path=settings.chroma_path)
+    client = _get_chroma_client()
     return client.get_or_create_collection(settings.collection_name)
 
 
@@ -117,8 +130,7 @@ def get_index() -> VectorStoreIndex:
     _configure_llama_settings()
 
     # Collection muss bereits existieren — anderenfalls ist Ingestion noch nicht gelaufen
-    Path(settings.chroma_path).mkdir(parents=True, exist_ok=True)
-    client = chromadb.PersistentClient(path=settings.chroma_path)
+    client = _get_chroma_client()
 
     vorhandene = [c.name for c in client.list_collections()]
     if settings.collection_name not in vorhandene:
